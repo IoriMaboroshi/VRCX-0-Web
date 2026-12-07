@@ -6,6 +6,7 @@
     "plugins": ["unicorn", "typescript", "oxc", "react", "jsx-a11y", "import"],
     "ignorePatterns": [
         "node_modules/**",
+        "dist-web/**",
         "src/ui/shadcn/**",
         "src/components/reui/gantt/**"
     ],

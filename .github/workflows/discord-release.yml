@@ -16,6 +16,9 @@ permissions:
 jobs:
     announce:
         name: Post Release to Discord
+        # This fork's releases are web host releases, not upstream desktop
+        # releases, so they are not announced on the upstream Discord.
+        if: github.repository == 'Map1en/VRCX-0'
         runs-on: ubuntu-24.04
         steps:
             - name: Post release

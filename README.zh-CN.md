@@ -1,190 +1,157 @@
 <div align="center">
 
-# <img src="images/brand/VRCX-0.png" alt="VRCX-0 Logo" width="25"> VRCX-0
+# <img src="images/brand/VRCX-0.png" alt="VRCX-0" width="25"> VRCX-0 Web
 
-### 更快、更好用，支持 AI。
+### 在浏览器里查看你的 VRChat 好友状态、好友记录与动态
 
-[English](README.md) | [Français](README.fr-FR.md) | 简体中文 | [繁體中文](README.zh-Hant.md) | [日本語](README.ja-JP.md) | [한국어](README.ko-KR.md)
+简体中文 | [English](README.en.md)
 
-[![Release](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Map1en/VRCX-0/badge-data/version.json&style=flat&color=4c566a&labelColor=1f2328&logo=github&logoColor=white)](https://github.com/Map1en/VRCX-0/releases/latest)
-[![Downloads](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Map1en/VRCX-0/badge-data/downloads.json&style=flat&color=4c566a&labelColor=1f2328)](https://github.com/Map1en/VRCX-0/releases)
-[![Windows installer size](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Map1en/VRCX-0/badge-data/windows-installer-size.json&style=flat&label=installer&color=4c566a&labelColor=1f2328&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTIuNCAyLjRoOC41djguNUgyLjR6TTEzLjEgMi40SDIxLjZ2OC41aC04LjV6TTIuNCAxMy4xaDguNVYyMS42SDIuNHpNMTMuMSAxMy4xSDIxLjZWMjEuNmgtOC41eiIvPjwvc3ZnPg%3D%3D)](https://github.com/Map1en/VRCX-0/releases/latest)
-[![Discord](https://img.shields.io/discord/1494343220467994644?style=flat&logo=discord&logoColor=white&label=discord&color=5865f2&labelColor=1f2328)](https://discord.gg/fehKP3SVPN)
-<br>
-[![CI](https://img.shields.io/github/actions/workflow/status/Map1en/VRCX-0/ci.yml?branch=master&label=ci&style=flat&labelColor=1f2328)](https://github.com/Map1en/VRCX-0/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Map1en/VRCX-0/badge-data/coverage.json&style=flat&color=4c566a&labelColor=1f2328)](https://github.com/Map1en/VRCX-0/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-GPL--3.0-4c566a?style=flat&labelColor=1f2328)](LICENSE)
+[![Upstream](https://img.shields.io/badge/upstream-Map1en%2FVRCX--0-4c566a?style=flat&labelColor=1f2328)](https://github.com/Map1en/VRCX-0)
 
-[![Download](https://img.shields.io/badge/Download%20VRCX--0-4340a2?style=for-the-badge)](https://github.com/Map1en/VRCX-0/releases/latest)
-
-Windows · macOS · Linux
-
-![VRCX-0](images/screenshots/user-dialog.webp)
+Linux · macOS · Windows（任何能编译 Rust 的机器）
 
 </div>
 
-VRChat 桌面辅助工具，[VRCX](https://github.com/vrcx-team/VRCX) 的[姐妹项目](https://github.com/vrcx-team/VRCX/releases/tag/v2026.05.03)，由 VRCX 前维护者之一从头重写而来。可直接导入 VRCX 的数据和设置，VRCX 的功能基本都有，而且更快、更轻，多年积累的数据依然流畅。
+VRCX-0 Web 是 [VRCX-0](https://github.com/Map1en/VRCX-0) 的**自托管只读网页版**。它把 VRCX-0 的界面搬进浏览器：好友在线状态、好友位置、好友记录、动态（Feed）、通知、收藏、群组、活动时间线、图表等，都可以在手机或电脑上打开网页查看。
 
-此外还有：AI 助手（接入你常用的 AI 服务，回答关于你 VRChat 社交的问题）、按时间线回看每次出行的活动、侧边栏模式、内置 Chatbox 等等。
+服务器自己登录 VRChat 并保持实时连接，**不需要游戏客户端，也不需要游戏日志**。它适合放在一台常年开机的 Linux 小主机、NAS 或容器里。
 
-## 主要特点
+> 这是第三方项目，不隶属 VRChat Inc.，也未获其认可或背书。VRChat 及所有相关标识均为 VRChat Inc. 的商标或注册商标。
 
-- **无缝迁移** — 自动导入 VRCX 数据库和设置，不改动 VRCX 原有数据库，随时可以切换回去
-- **多年记录依然流畅** — 数据多到 VRCX 明显变卡时，VRCX-0 依然流畅；低配电脑、NAS 级小主机也能运行
-- **内存占用比 VRCX 低约 50%–70%** — 后台模式仅需几十 MB，核心功能照常运行
-- **比一个模型包还小** — 下载 10 多 MB，安装后 30 多 MB，不到 VRCX 的十分之一
+## 能做什么
 
-### 与 VRCX 的对比
+- 好友列表与在线/活跃/离线状态、好友位置、好友记录（Friend Log）
+- 动态（Feed）与通知、浏览历史、活动时间线、图表与共同好友
+- 收藏（好友/群组/世界/模型）、我的模型、搜索、群组（只读）、相册
+- 手机端自适应外壳：窄屏底部五栏导航、界面缩放、日/夜/跟随系统
+- 11 种界面语言，与桌面版共用同一套前端代码
 
-| 功能           | VRCX                                           | VRCX-0（+ 为新增）                                                |
-| -------------- | ---------------------------------------------- | ----------------------------------------------------------------- |
-| **社交自动化** | 按是否独处切换状态；自动回复加入请求           | + 定时规则、多条情境规则与优先级、结束后恢复原状态                |
-| **通知**       | 桌面、语音、XSOverlay、OVR Toolkit、腕部悬浮层 | + 桌面叠加界面、Discord Webhook、勿扰模式；所有通道按事件独立筛选 |
-| **VR 悬浮层**  | 浏览器渲染（100 MB+）；OpenVR                  | + 原生渲染（几十 MB）；OpenXR（**WiVRn 实测通过**）               |
-| 截图           | 查看和搜索元数据                               | + 网格视图、收藏、批量管理、ZIP 导出、加框、发送到 Discord        |
-| 模型详情       | 性能等级、文件大小                             | + 完整性能指标，对照各平台上限                                    |
-| 备份           | VRChat 注册表设置                              | + 数据库定时备份、一键恢复                                        |
-| 好友位置       | 按同一房间分组                                 | + 世界视图                                                        |
-| 群组管理       | 逐个设置可见性                                 | + 批量退出、批量设置可见性；玩家列表显示群组身份组                |
-| 主题           | 内置主题、自定义 CSS 文件                      | + 社区主题、背景图片、应用内 CSS 编辑、强调色                     |
-| 多账号         | 多账号游戏日志混在一起                         | 游戏日志按账号分开存储；用另一个账号玩 VRChat 时互不影响          |
+## 不包含什么
 
-VRCX 的其他功能，VRCX-0 也基本都有。
+以下功能依赖桌面环境或 VRChat 游戏客户端，在 Web 版中被移除：
 
-### VRCX-0 独有
+- 游戏日志、房间历史、玩家列表、聊天框（Chatbox）
+- 截图/照片/Steam 截图等本地文件工具、崩溃转储、注册表备份、启动项
+- VR 相关设置、媒体设置、桌面通知、任务栏/托盘图标、桌面小组件、TTS
+- 开机自启、自动更新、Discord 集成、后台模式、窗口控制
 
-#### 社交
+## 只读说明（请先读这一段）
 
-- **AI 助手** — 洞察你的 VRChat 社交：常和谁一起玩、和谁渐行渐远、何时最容易遇到好友；接入你常用的 AI 服务即可使用
-- **活动** — 按时间线回看每次去过的世界、同房的人和当时的截图；还能看到常遇见的路人
-- **分享** — 世界合集、世界、模型、房间均可生成分享链接
+Web 宿主**不提供任何修改你 VRChat 账号的命令**。拉黑/静音、发送或回应邀请、处理好友请求、修改资料、状态自动化、收藏导入等写操作在 Web 版一律返回 `501`。
 
-#### 游戏中
+它会写入的只有自己的本地数据库（动态、通知、浏览历史、备忘录、本地设置）和你的登录凭据。
 
-- **Chatbox** — 内置类似 [VRCOSC](https://github.com/VolcanicArts/VRCOSC) 的 Chatbox 功能，无需另开软件：轮播状态和正在播放的歌曲；通过电脑蓝牙直连手环或心率带显示心率；发送的消息可自动翻译
-- **把世界固定到侧边栏** — 随时查看它的公开房间和好友所在房间，直接加入
+**唯一例外**：实时模块内建的「自动拒绝从未遇见过的人的好友请求」（设置 → 社交）。它默认关闭，但网页端仍然可以打开。由于 Web 版没有游戏日志，「是否遇见过」永远判定为否——**一旦打开，你会拒绝所有好友请求**。请保持关闭。
 
-#### 桌面
+Web 宿主不采集遥测：遥测上报命令被直接丢弃，且宿主不链接任何遥测上报组件。
 
-- **侧边栏模式** — 以窄侧边栏随时关注好友动态；Windows、macOS 支持贴边自动隐藏
-- **桌面叠加界面** — 为桌面模式玩家准备的通知小窗，替代系统通知；仅限 Windows
-- **快捷键** — 常用操作无需鼠标；Windows 支持全局热键
+## 工作方式
 
-#### 数据与隐私
+- **前端零改动**：`src/` 与上游完全一致。`vite.web.config.mts` 把 `@tauri-apps/*` 指向 `web-shims/`（命令调用、事件订阅、图片地址、窗口与文件系统），并在构建时用正则去掉桌面/游戏相关界面。上游改动若让某条规则失配，**构建会直接报错**而不是静默失效。
+- **后端是新写的宿主**：`crates/host-web`（二进制 `vrcx-0-web`），基于 axum + tokio，只依赖与桌面无关的上游 crate，不依赖 Tauri。
+    - `GET /api/health`、`POST /api/command`、`GET /api/events`（WebSocket）、`GET /media/{protocol}/{*path}`，其余路径回退到前端单页应用。
+    - 622 个前端命令中实现了 187 个；未实现的返回 `501` 并在日志里提示。
+- 数据目录默认是 `~/.config/VRCX-0`（Linux），可用 `--data-dir` 覆盖。同一数据目录同时只能有一个宿主实例（`runtime.lock`）。
+- 本仓库是上游 VRCX-0 的 fork（`src/` 与上游一致），因此仓库里保留了上游的桌面版文档：`README.zh-Hant.md`、`README.ja-JP.md`、`README.ko-KR.md`、`README.fr-FR.md`，以及上游的 `LICENSE`。
 
-- **补录游戏日志** — 从 VRChat 自身的日志补回 VRCX-0 未运行期间的游戏日志
-- **锁定** — 密码锁定界面，保护你的隐私
+## 快速开始
 
-### 进阶
-
-- **MCP 服务器** — 用 Claude、ChatGPT、Cursor 等 AI 工具查询你的 VRChat 历史：常和谁一起玩、在哪认识的某人、好友通常几点在线，详见 [接入文档](guides/mcp.md)（英文）
-- **集成 API** — 为第三方应用提供游戏内实时数据，详见 [进阶文档](guides/integration-api.md)（英文）
-- **自建记录端（实验性）** — 部署在你自己的服务器上，VRCX-0 关闭期间继续记录好友动态，下次打开时自动补上，详见 [部署说明](guides/recorder.zh-CN.md)
-- **无头模式（Headless）** — 无界面运行，详见 [进阶文档](guides/headless.md)（英文）
-
-## 安装
-
-在 [最新 Release](https://github.com/Map1en/VRCX-0/releases/latest) 里下载对应平台的文件：
-
-| 平台                        | 文件                                                                                                                                 |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Windows                     | `VRCX-0_<版本号>_windows_x86_64_setup.exe`                                                                                           |
-| macOS（Apple 芯片）         | `VRCX-0_<版本号>_macos_aarch64.dmg`                                                                                                  |
-| macOS（Intel）              | `VRCX-0_<版本号>_macos_x86_64.dmg`                                                                                                   |
-| Linux                       | `.AppImage`、`.deb` 或 `.rpm`                                                                                                        |
-| Arch Linux（AUR，社区维护） | [`vrcx-0-bin`](https://aur.archlinux.org/packages/vrcx-0-bin) 或 [`vrcx-0`](https://aur.archlinux.org/packages/vrcx-0)（从源码编译） |
-
-macOS 首次启动如被系统拦截，请前往 **系统设置 → 隐私与安全性**，点击 **仍要打开**。
-
-### Linux
-
-软件界面的硬件加速默认关闭，可在 **设置 → 系统 → 硬件加速（实验性）** 中开启；若界面显示异常，VRCX-0 会自动关闭硬件加速。NVIDIA 显卡在 X11 或 Hyprland 下通常无法使用。自行设置 `WEBKIT_DISABLE_DMABUF_RENDERER` 时不显示此选项。
-
-## 隐私
-
-为了改进软件，VRCX-0 会收集匿名使用信息，只包括随机生成的安装 ID 和必要信息，敏感内容在发送前都会脱敏。此功能默认开启，可在 **设置 → 高级 → 启用诊断数据收集（匿名）** 中关闭。关闭后，每次更新仍会发送一条基础记录，用于统计活跃安装数；如果无法接受，建议不要使用本软件。
-
-## 常见问题
-
-<details>
-<summary>macOS 和 Linux 上有 VRCX 的替代品吗？</summary>
-
-VRCX-0 支持 Windows、macOS（Apple Silicon 和 Intel）和 Linux。大部分功能三个平台都能用，桌面叠加界面等少数功能仅限 Windows。
-
-</details>
-
-<details>
-<summary>怎么从 VRCX 迁移过来？还能切换回去吗？</summary>
-
-安装 VRCX-0 后会自动导入 VRCX 数据库和设置。VRCX 原有数据库不会被改动，随时可以切换回去。
-
-</details>
-
-<details>
-<summary>能用 ChatGPT、Claude 等 AI 分析我的 VRChat 数据吗？</summary>
-
-可以。VRCX-0 的 AI 助手接入你常用的 AI 服务即可使用；MCP 服务器还能让 Claude、ChatGPT/Codex、Cursor 等 AI 工具查询你的本地历史，详见 [接入文档](guides/mcp.md)（英文）。
-
-</details>
-
-<details>
-<summary>VR 里能用吗？</summary>
-
-可以。VR 悬浮层提供腕部信息面板和头显内通知，原生渲染，同时支持 OpenVR（SteamVR）和 OpenXR。
-
-</details>
-
-## 反馈与交流
-
-- 交流与提问：[Discord](https://discord.gg/fehKP3SVPN)
-- 问题反馈与功能建议：[GitHub Issues](https://github.com/Map1en/VRCX-0/issues)
-- 开发博客：[blog.vrcx-0.dev](https://blog.vrcx-0.dev/zh/)
-
-## 技术架构
-
-- 业务逻辑、VRChat 协议、存储和后台任务全部由约 30 个 crate 组成的 Rust 工作区负责，React 19 界面只负责渲染
-- 桌面版、无头模式、MCP 服务器和 AI 助手共用同一套运行时
-- Rust 与界面之间的 IPC 全程有类型约束，TypeScript 绑定由 Rust 自动生成
-- CI 里的架构测试守住分层边界
-- VR 悬浮层原生渲染，同时支持 OpenVR 和 OpenXR
-- 两个解析器也单独发布，供其他 Rust 项目使用：VRChat 日志解析 [vrchat-output-log](https://crates.io/crates/vrchat-output-log)、房间位置（location）解析 [vrchat-location](https://crates.io/crates/vrchat-location)
-  [![vrchat-output-log on crates.io](https://img.shields.io/crates/v/vrchat-output-log?style=flat&label=vrchat-output-log&color=4c566a&labelColor=1f2328)](https://crates.io/crates/vrchat-output-log) [![vrchat-location on crates.io](https://img.shields.io/crates/v/vrchat-location?style=flat&label=vrchat-location&color=4c566a&labelColor=1f2328)](https://crates.io/crates/vrchat-location)
-
-完整说明见 [ARCHITECTURE.md](ARCHITECTURE.md)（英文）。
-
-## 从源码构建
-
-以下步骤适用于参与开发或在本地自行构建 VRCX-0。参与贡献前，请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
-环境要求：Node.js ≥ 24.10、npm ≥ 11.5，以及通过 rustup 安装的稳定版 Rust 工具链。
-Windows 用户还需安装 **Visual Studio Build Tools**，并勾选 **"使用 C++ 的桌面开发"**。
-Linux 用户还需安装 Tauri [环境准备](https://v2.tauri.app/start/prerequisites/#linux) 中列出的系统依赖。
+需要 Node.js ≥ 24.10、npm ≥ 11.5、Rust（开发时用的是 1.100.1）。
 
 ```bash
-git clone https://github.com/Map1en/VRCX-0
-cd VRCX-0
+git clone https://github.com/IoriMaboroshi/VRCX-0-Web.git
+cd VRCX-0-Web
 
-npm install
+npm ci
+npm run build:web                              # 产出 dist-web/
+
+cargo build --release -p vrcx-0-host-web
+VRCX0_WEB_STATIC_DIR="$PWD/dist-web" \
+VRCX0_WEB_TOKEN_FILE="$PWD/web-token" \
+VRCX0_WEB_SECRETS_KEY="换成你自己的固定口令" \
+  ./target/release/vrcx-0-web
 ```
 
-启动开发服务器：
+第一次启动时 `web-token` 还不存在，宿主会生成一个随机令牌写进这个文件并在终端打印一次；之后每次启动都读这个文件。
+
+建议把令牌放进文件（`VRCX0_WEB_TOKEN_FILE`）而不是 `VRCX0_WEB_TOKEN`：来自文件的令牌在设置页轮换时会写回该文件，重启后依然有效；通过 `VRCX0_WEB_TOKEN` 传入的令牌没有地方可存，重启就会变回原来的值。
+
+开发时也可以用 `bash crates/host-web/run.sh`（跑 debug 版本，读取 `crates/host-web/.web-token` 与 `.web-secrets-key`），或 `npm run dev:web`（前端热更新，端口 9001，代理到 8790）。
+
+打开 `http://127.0.0.1:8790`，粘贴访问令牌，然后在网页里登录 VRChat。登录状态保存在服务器上，之后打开网页无需再次登录。
+
+## Docker
+
+镜像：`ghcr.io/iorimaboroshi/vrcx-0-web`（`linux/amd64` 与 `linux/arm64`）。仓库根目录自带 [`compose.yaml`](compose.yaml)：
 
 ```bash
-npm run tauri:dev
+printf 'VRCX0_WEB_SECRETS_KEY=%s\n' "$(head -c 32 /dev/urandom | base64)" > .env
+docker compose up -d
+docker compose exec vrcx-0-web cat /data/web-token     # 首次启动自动生成的访问令牌
 ```
 
-构建发布版（跳过签名和安装包）：
+- 数据保存在命名卷 `vrcx-0-web-data` 里（挂载到容器内的 `/data`）。其中的 `web-token` 是访问令牌文件：首次启动由宿主自动生成，在设置页轮换时写回同一个文件，所以重启后依然有效。
+- 用命名卷而不是 `./data` 绑定挂载：Docker 会以 root 创建绑定挂载的目录，而镜像以非 root 用户（uid `10001`）运行，宿主将无法写入。
+- `VRCX0_WEB_SECRETS_KEY` 必须设置：它加密保存的 VRChat 登录，不设置时登录以明文写入数据卷。**保持不变**，换口令会让已保存的登录失效。
+- 端口映射默认 `0.0.0.0:8790`；只想本机访问可设 `VRCX0_WEB_BIND=127.0.0.1`。版本用 `VRCX0_WEB_TAG` 指定，默认 `0.1.0`。
+- 容器健康检查用宿主自带的 `--healthcheck`（探测 `/api/health`，无需令牌）。
+- 自行构建：`docker build -t vrcx-0-web:0.1.0 .`（需要 BuildKit）。
+
+## 自动发布
+
+推送形如 `v<网页宿主版本>` 的标签（当前是 `v0.1.0`）会触发 [`.github/workflows/web-release.yml`](.github/workflows/web-release.yml)：构建前端与 `x86_64` / `aarch64` 宿主二进制、推送镜像到 ghcr，并创建 Release。Release 说明里会写明本次基于的上游 VRCX-0 版本（当前 `2.36.0`）。也可以在 Actions 里手动触发并填写标签。
+
+## 配置
+
+| 环境变量                    | 默认值                  | 说明                                                                   |
+| --------------------------- | ----------------------- | ---------------------------------------------------------------------- |
+| `VRCX0_WEB_PORT`            | `8790`                  | 监听端口                                                               |
+| `VRCX0_WEB_ALLOW_LAN`       | 未设置                  | 设为 `1`/`true`/`yes`/`on` 时监听 `0.0.0.0`，否则只监听 `127.0.0.1`    |
+| `VRCX0_WEB_STATIC_DIR`      | 未设置                  | 前端产物目录（`dist-web`）；不设置则只提供 API                         |
+| `VRCX0_WEB_TOKEN`           | 自动生成                | 浏览器访问 API 所需的令牌                                              |
+| `VRCX0_WEB_TOKEN_FILE`      | 未设置                  | 从文件读取令牌（优先于 `VRCX0_WEB_TOKEN`）；也是轮换后唯一能写回的地方 |
+| `VRCX0_WEB_NO_TOKEN`        | 未设置                  | 设为 `1` 时不需要令牌（优先级最高），**只在可信网络里使用**            |
+| `VRCX0_WEB_SECRETS_KEY`     | 机器派生                | 加密保存的 VRChat 登录所用的口令；换机器/容器时保持不变才能免重新登录  |
+| `VRCX0_WEB_REALTIME_ORIGIN` | `http://localhost:9000` | 请求 VRChat 时使用的 Origin                                            |
+
+如果三个令牌变量都没设置，宿主会生成一个随机令牌并在启动时打印一次。**建议自己固定一个令牌**，否则每次重启都要重新粘贴。
+
+## 访问与鉴权
+
+- 令牌可以通过 `Authorization: Bearer <token>`、`?token=<token>`、Cookie `vrcx0_web_token` 或 WebSocket 子协议传递（浏览器端使用 Cookie）。
+- 首次打开网页会弹出令牌输入框；验证通过后保存在浏览器里。也可以在 **设置 → 系统 → 网页访问令牌** 里更换或清除，保存时会同步轮换服务器上的令牌。
+- 轮换会写回 `VRCX0_WEB_TOKEN_FILE`，因此重启后依然有效。如果宿主是用 `VRCX0_WEB_TOKEN` 或自动生成的令牌启动的，就没有地方可存：轮换立即生效，但下次重启会恢复成原来配置的令牌，宿主也会打一条警告说明这一点。想让轮换长期生效，请用令牌文件启动宿主。
+- `/api/health` 与前端静态文件不需要令牌；`/api/*` 与 `/media/*` 需要。
+- `/media` 只允许 png/webp/jpg/jpeg，且路径必须位于数据目录内。
+- **暴露到局域网或公网时请务必设置令牌**，并自行加一层 HTTPS 反向代理。
+
+## 验证脚本
+
+需要先停掉正在运行的宿主（数据目录有单实例锁）。
 
 ```bash
-npm run tauri:build -- --no-sign --no-bundle
+node crates/host-web/check-args.cjs      # 核对已实现命令与前端绑定的参数名
+bash crates/host-web/smoke.sh            # API 冒烟（端口 8791）
+bash crates/host-web/ws-smoke.sh         # WebSocket 首帧与鉴权（端口 8792）
+bash crates/host-web/web-smoke.sh        # 静态资源 + 鉴权（端口 8793）
+bash crates/host-web/auth-modes.sh       # 开放模式 / 令牌模式
+bash crates/host-web/chrome-check.sh     # 确认桌面专属文案没有进包
+bash crates/host-web/token-rotate-check.sh
 ```
+
+## 维护与上游同步
+
+- 前端与上游零差异，合并上游时不会冲突；需要人工同步的只有 `vite.web.config.mts` 里被改写的 21 个文件（路由、导航、设置页、状态栏等）。
+- 上游新增的命令在 Web 版会直接返回 `501`，需要补实现。`check-args.cjs` 只核对参数名，不会自动列出未实现的命令。
+- 桌面专属功能的增删需要在 `vite.web.config.mts` 里同步调整规则。
+
+## 已知限制
+
+- 不是完整版 VRCX-0：凡是需要游戏客户端或桌面系统的功能都没有（见上文「不包含什么」）。
+- 实时连接断开重连后，前端会收到一次全量好友投影；极少数情况下可能需要手动刷新页面。
+- 首次部署需要手动登录一次 VRChat；账号被登出后需要重新登录。
 
 ## 许可
 
-VRCX-0 采用 GNU General Public License v3.0（GPLv3）授权。
-
-其中 [crates/vrchat-output-log](crates/vrchat-output-log) 下的 `vrchat-output-log` crate 和 [crates/vrchat-location](crates/vrchat-location) 下的 `vrchat-location` crate 单独采用 MIT 或 Apache-2.0 授权。
-
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FMap1en%2FVRCX-0.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2FMap1en%2FVRCX-0?ref=badge_large)
-
-VRCX-0 未获 VRChat Inc. 认可或背书。VRChat 及所有相关标识均为 VRChat Inc. 的商标或注册商标。
+本项目基于 [VRCX-0](https://github.com/Map1en/VRCX-0)（v2.36.0），采用 GNU General Public License v3.0（GPLv3）授权，详见 [LICENSE](LICENSE)。上游的 `vrchat-output-log` 与 `vrchat-location` crate 另有 MIT / Apache-2.0 授权。

@@ -1,0 +1,18 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "composite": false,
+        "incremental": false,
+        "jsx": "react-jsx",
+        "lib": ["esnext", "dom", "dom.iterable"],
+        "noEmit": true,
+        "types": ["vite/client"]
+    },
+    "include": [
+        "web-shims/**/*.ts",
+        "web-shims/**/*.tsx",
+        "src/app/globals.d.ts",
+        "src/types/tanstack-table.d.ts"
+    ],
+    "exclude": ["node_modules", "build", "dist", "dist-web"]
+}

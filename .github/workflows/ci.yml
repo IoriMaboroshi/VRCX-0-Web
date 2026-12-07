@@ -50,7 +50,9 @@ jobs:
                         - 'src/**'
                         - 'tsconfig*.json'
                         - 'vite.config.*'
+                        - 'vite.web.config.mts'
                         - 'vitest.config.*'
+                        - 'web-shims/**'
                       rust:
                         - '.cargo/**'
                         - '.github/actions/setup-linux-tauri/**'

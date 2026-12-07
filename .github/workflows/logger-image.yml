@@ -17,6 +17,9 @@ permissions:
 jobs:
     image:
         name: Publish Logger Image
+        # This fork ships the web host only, so its releases never carry the
+        # recorder manifest this job requires. Same guard as badge-downloads.yml.
+        if: github.repository == 'Map1en/VRCX-0'
         runs-on: ubuntu-24.04
         env:
             TAG: ${{ github.event.release.tag_name || inputs.tag }}

@@ -1,0 +1,274 @@
+name: Web Release
+
+on:
+    push:
+        tags:
+            - 'v*'
+    workflow_dispatch:
+        inputs:
+            tag:
+                description: Tag to release (v<web version>)
+                required: true
+                type: string
+
+concurrency:
+    group: web-release-${{ github.event.inputs.tag || github.ref_name }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+env:
+    TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+    metadata:
+        name: Read Versions
+        runs-on: ubuntu-24.04
+        outputs:
+            web_version: ${{ steps.versions.outputs.web_version }}
+            upstream_version: ${{ steps.versions.outputs.upstream_version }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ env.TAG }}
+
+            - uses: actions/setup-node@v6
+              with:
+                  node-version: 24.x
+
+            - id: versions
+              name: Read web and upstream versions
+              run: |
+                  web_version="$(node -p "
+                      const text = require('fs').readFileSync('crates/host-web/Cargo.toml', 'utf8');
+                      const match = /^version\s*=\s*\"([^\"]+)\"/m.exec(text);
+                      if (!match) { throw new Error('no version in crates/host-web/Cargo.toml'); }
+                      match[1];
+                  ")"
+                  upstream_version="$(node -p "require('./src-tauri/tauri.conf.json').version")"
+                  if [[ -z "$upstream_version" ]]; then
+                      echo "Missing Tauri config version." >&2
+                      exit 1
+                  fi
+                  if [[ "$TAG" != "v$web_version" ]]; then
+                      echo "Tag $TAG does not match the web host version v$web_version." >&2
+                      exit 1
+                  fi
+                  echo "web_version=$web_version" >>"$GITHUB_OUTPUT"
+                  echo "upstream_version=$upstream_version" >>"$GITHUB_OUTPUT"
+
+    frontend:
+        name: Build Frontend
+        needs: metadata
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ env.TAG }}
+
+            - uses: actions/setup-node@v6
+              with:
+                  node-version: 24.x
+                  cache: npm
+
+            - run: npm ci
+
+            - run: npm run build:web
+
+            - name: Check for desktop-only imports
+              run: |
+                  if grep -rho '@tauri-apps/[A-Za-z0-9/._-]*' dist-web/assets | sort -u | grep -q .; then
+                      echo "The web bundle still imports @tauri-apps packages." >&2
+                      exit 1
+                  fi
+
+            - name: Package frontend
+              run: tar -czf vrcx-0-web-frontend.tar.gz -C dist-web .
+
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: vrcx-0-web-frontend
+                  path: vrcx-0-web-frontend.tar.gz
+                  if-no-files-found: error
+
+    host:
+        name: Build Host (${{ matrix.arch }})
+        needs: metadata
+        runs-on: ubuntu-24.04
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - arch: x86_64
+                      rust_target: x86_64-unknown-linux-gnu
+                      elf_machine: '3e00'
+                    - arch: aarch64
+                      rust_target: aarch64-unknown-linux-gnu
+                      elf_machine: 'b700'
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ env.TAG }}
+
+            - name: Install cross toolchain
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install --no-install-recommends -y \
+                      cmake \
+                      gcc-aarch64-linux-gnu \
+                      g++-aarch64-linux-gnu \
+                      pkg-config
+
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  targets: ${{ matrix.rust_target }}
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  workspaces: . -> target
+                  shared-key: web-host-${{ matrix.arch }}
+
+            - name: Build
+              run: |
+                  if [[ "${{ matrix.arch }}" == 'aarch64' ]]; then
+                      export CC_aarch64_unknown_linux_gnu=aarch64-linux-gnu-gcc
+                      export CXX_aarch64_unknown_linux_gnu=aarch64-linux-gnu-g++
+                      export AR_aarch64_unknown_linux_gnu=aarch64-linux-gnu-ar
+                      export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+                      export CMAKE_C_COMPILER=aarch64-linux-gnu-gcc
+                      export CMAKE_CXX_COMPILER=aarch64-linux-gnu-g++
+                  fi
+                  cargo build --release -p vrcx-0-host-web \
+                      --target ${{ matrix.rust_target }} \
+                      --locked
+
+            - name: Package host
+              run: |
+                  binary="vrcx-0-web-linux-${{ matrix.arch }}"
+                  install -Dm755 "target/${{ matrix.rust_target }}/release/vrcx-0-web" "$binary"
+                  # Fail rather than ship a binary of the wrong architecture:
+                  # e_machine sits at offset 18 of the ELF header and is two
+                  # bytes little-endian (3e00 = x86-64, b700 = AArch64).
+                  actual="$(od -An -tx1 -j18 -N2 "$binary" | tr -d ' \n')"
+                  if [[ "$actual" != "${{ matrix.elf_machine }}" ]]; then
+                      echo "$binary has e_machine=$actual, expected ${{ matrix.elf_machine }}" >&2
+                      exit 1
+                  fi
+                  strip "$binary" || true
+
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: vrcx-0-web-linux-${{ matrix.arch }}
+                  path: vrcx-0-web-linux-${{ matrix.arch }}
+                  if-no-files-found: error
+
+    image:
+        name: Publish Container Image
+        needs: metadata
+        runs-on: ubuntu-24.04
+        permissions:
+            contents: read
+            packages: write
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ env.TAG }}
+
+            # The backend stage cross-compiles and needs no emulation, but the
+            # runtime stage runs `apt-get` and `useradd` for the target
+            # architecture, which does.
+            - uses: docker/setup-qemu-action@v3
+
+            - uses: docker/setup-buildx-action@v3
+
+            - uses: docker/login-action@v3
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ github.token }}
+
+            - id: image
+              name: Resolve image tags
+              run: |
+                  image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/vrcx-0-web"
+                  version="${{ needs.metadata.outputs.web_version }}"
+                  {
+                      echo "name=$image"
+                      echo "tags=$image:$version,$image:latest"
+                  } >>"$GITHUB_OUTPUT"
+
+            - uses: docker/build-push-action@v6
+              with:
+                  context: .
+                  platforms: linux/amd64,linux/arm64
+                  push: true
+                  tags: ${{ steps.image.outputs.tags }}
+                  labels: |
+                      org.opencontainers.image.source=https://github.com/${{ github.repository }}
+                      org.opencontainers.image.version=${{ needs.metadata.outputs.web_version }}
+                      org.opencontainers.image.description=Read-only self-hosted web host for VRCX-0
+                  provenance: false
+                  cache-from: type=gha
+                  cache-to: type=gha,mode=max
+
+    release:
+        name: Publish Release
+        needs:
+            - metadata
+            - frontend
+            - host
+            - image
+        runs-on: ubuntu-24.04
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/download-artifact@v8
+              with:
+                  path: release-assets
+                  merge-multiple: true
+
+            - name: List release assets
+              run: find release-assets -type f | sort
+
+            - id: image
+              name: Resolve image reference
+              run: |
+                  # ghcr.io rejects mixed-case repository names, so the owner has
+                  # to be lower-cased the same way the image job does it.
+                  echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/vrcx-0-web" >>"$GITHUB_OUTPUT"
+
+            - uses: softprops/action-gh-release@v3
+              with:
+                  tag_name: ${{ env.TAG }}
+                  name: VRCX-0 Web ${{ needs.metadata.outputs.web_version }}
+                  body: |
+                      Read-only self-hosted web host for VRCX-0.
+
+                      - Web host version: `${{ needs.metadata.outputs.web_version }}`
+                      - Based on upstream VRCX-0 version: `${{ needs.metadata.outputs.upstream_version }}`
+                        (https://github.com/Map1en/VRCX-0/releases/tag/v${{ needs.metadata.outputs.upstream_version }})
+
+                      ## Container image
+
+                      ```
+                      docker pull ${{ steps.image.outputs.name }}:${{ needs.metadata.outputs.web_version }}
+                      ```
+
+                      The image needs a volume for its data directory and a
+                      `VRCX0_WEB_SECRETS_KEY`; see `compose.yaml` in the repository.
+
+                      ## Assets
+
+                      - `vrcx-0-web-linux-x86_64`, `vrcx-0-web-linux-aarch64`: the host binary.
+                        It is linked against glibc, and the frontend is not included.
+                      - `vrcx-0-web-frontend.tar.gz`: the static frontend (`dist-web`), for use with
+                        `VRCX0_WEB_STATIC_DIR`.
+
+                      The host does not include the desktop application; use the
+                      upstream release for Windows, macOS and Linux desktops.
+                  draft: false
+                  prerelease: false
+                  files: release-assets/*
+                  fail_on_unmatched_files: true
+                  overwrite_files: true

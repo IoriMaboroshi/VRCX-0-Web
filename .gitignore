@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-web/
 .idea/
 *.log
 
@@ -21,3 +22,6 @@ scripts/package-windows-release.ps1
 .agents/
 .mcp.json
 tsconfig.tsbuildinfo
+# Web host credentials (never commit these)
+crates/host-web/.web-token
+crates/host-web/.web-secrets-key

@@ -7,6 +7,11 @@
         "noEmit": true,
         "types": ["node"]
     },
-    "include": ["vite.config.mts", "vitest.config.mts", "scripts/**/*.ts"],
+    "include": [
+        "vite.config.mts",
+        "vite.web.config.mts",
+        "vitest.config.mts",
+        "scripts/**/*.ts"
+    ],
     "exclude": ["node_modules", "build", "dist"]
 }

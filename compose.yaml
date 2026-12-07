@@ -1,0 +1,26 @@
+services:
+    vrcx-0-web:
+        image: ghcr.io/iorimaboroshi/vrcx-0-web:${VRCX0_WEB_TAG:-0.1.0}
+        restart: unless-stopped
+        ports:
+            - '${VRCX0_WEB_BIND:-0.0.0.0}:${VRCX0_WEB_PORT:-8790}:8790'
+        environment:
+            # Encrypts the saved VRChat login. Without it the login is stored in
+            # clear text in the volume. Keep it stable: changing it invalidates
+            # the saved account.
+            VRCX0_WEB_SECRETS_KEY: ${VRCX0_WEB_SECRETS_KEY:?set VRCX0_WEB_SECRETS_KEY in .env}
+            VRCX0_WEB_PORT: '8790'
+            VRCX0_WEB_ALLOW_LAN: '1'
+            # Created by the host on first start and written back when the
+            # token is rotated in the settings page, so a rotation survives a
+            # restart.
+            VRCX0_WEB_TOKEN_FILE: /data/web-token
+        volumes:
+            # A named volume, not ./data: docker would create a bind-mounted
+            # directory as root while the image runs as uid 10001, and the host
+            # could not write to it. Read the token with
+            #   docker compose exec vrcx-0-web cat /data/web-token
+            - vrcx-0-web-data:/data
+
+volumes:
+    vrcx-0-web-data:

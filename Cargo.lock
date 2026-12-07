@@ -9621,6 +9621,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "vrcx-0-host-web"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "futures-util",
+ "percent-encoding",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2",
+ "specta",
+ "sys-locale",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "vrcx-0-application",
+ "vrcx-0-application-activity",
+ "vrcx-0-application-core",
+ "vrcx-0-application-game",
+ "vrcx-0-application-realtime",
+ "vrcx-0-assistant",
+ "vrcx-0-composition",
+ "vrcx-0-contracts",
+ "vrcx-0-core",
+ "vrcx-0-local-server",
+ "vrcx-0-outbound-adapters",
+ "vrcx-0-persistence",
+ "vrcx-0-platform",
+]
+
+[[package]]
 name = "vrcx-0-i18n"
 version = "0.1.0"
 dependencies = [

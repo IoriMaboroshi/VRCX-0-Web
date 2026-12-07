@@ -1,0 +1,15 @@
+# Build inputs that are not needed inside the image.
+.git
+.github
+node_modules
+target
+dist
+dist-web
+coverage
+.husky
+.vscode
+
+# Local credentials and scratch output.
+crates/host-web/.web-token
+crates/host-web/.web-secrets-key
+*.log
