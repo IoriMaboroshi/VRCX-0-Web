@@ -225,6 +225,11 @@ jobs:
         steps:
             - uses: actions/download-artifact@v8
               with:
+                  # Only the three release assets. Without a pattern this also
+                  # fetches the buildx cache that build-push-action uploads as
+                  # an artifact (`<owner>~<repo>~<id>.dockerbuild`), and that one
+                  # failed to download, which took the whole job down.
+                  pattern: vrcx-0-web-*
                   path: release-assets
                   merge-multiple: true
 
