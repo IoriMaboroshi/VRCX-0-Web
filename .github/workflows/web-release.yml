@@ -207,7 +207,7 @@ jobs:
                   labels: |
                       org.opencontainers.image.source=https://github.com/${{ github.repository }}
                       org.opencontainers.image.version=${{ needs.metadata.outputs.web_version }}
-                      org.opencontainers.image.description=Read-only self-hosted web host for VRCX-0
+                      org.opencontainers.image.description=Self-hosted web host for VRCX-0
                   provenance: false
                   cache-from: type=gha
                   cache-to: type=gha,mode=max
@@ -248,7 +248,7 @@ jobs:
                   tag_name: ${{ env.TAG }}
                   name: VRCX-0 Web ${{ needs.metadata.outputs.web_version }}
                   body: |
-                      Read-only self-hosted web host for VRCX-0.
+                      Self-hosted web host for VRCX-0.
 
                       - Web host version: `${{ needs.metadata.outputs.web_version }}`
                       - Based on upstream VRCX-0 version: `${{ needs.metadata.outputs.upstream_version }}`

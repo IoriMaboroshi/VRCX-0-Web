@@ -73,7 +73,7 @@ impl WebError {
 
     pub fn unavailable(command: &str) -> Self {
         let mut error = Self::custom(format!(
-            "Command `{command}` is not available in the read-only web host."
+            "Command `{command}` is not available in the web host."
         ));
         error.unavailable = true;
         error

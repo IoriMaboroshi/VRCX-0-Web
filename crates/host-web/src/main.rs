@@ -7,6 +7,9 @@ mod events;
 mod game_state_store;
 mod privacy_lock;
 mod server;
+mod write_account;
+mod write_social;
+mod write_world_group;
 
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};

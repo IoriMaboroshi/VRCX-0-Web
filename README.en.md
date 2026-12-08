@@ -13,7 +13,7 @@ Linux · macOS · Windows (anything that can build Rust)
 
 </div>
 
-VRCX-0 Web is a **self-hosted, read-only web version** of [VRCX-0](https://github.com/Map1en/VRCX-0). It puts the VRCX-0 interface in a browser: friend list and online status, friend locations, friend log, feed, notifications, favorites, groups, activity timeline and charts are all viewable from a phone or a laptop.
+VRCX-0 Web is a **self-hosted web version** of [VRCX-0](https://github.com/Map1en/VRCX-0). It puts the VRCX-0 interface in a browser: friend list and online status, friend locations, friend log, feed, notifications, favorites, groups, activity timeline and charts are all viewable from a phone or a laptop, and every write that does not need the game client (block / mute, invites, friend requests, profile, favorites, group management) works from the browser too.
 
 The server logs into VRChat on its own and keeps the realtime connection alive. **No game client and no game log are required.** It fits on an always-on Linux box, a NAS or a container.
 
@@ -23,7 +23,8 @@ The server logs into VRChat on its own and keeps the realtime connection alive. 
 
 - Friend list with online / active / offline status, friend locations, friend log
 - Feed and notifications, browse history, activity timeline, charts and mutual friends
-- Favorites (friends / groups / worlds / avatars), my avatars, search, groups (read-only), gallery
+- Favorites (friends / groups / worlds / avatars), my avatars, search, groups, gallery
+- Writes that need no game client: block / mute, sending or answering invites, handling friend requests, editing your profile, boops, adding / removing / importing favorites, group management, creating / closing instances, avatar and media uploads
 - Responsive phone shell: bottom five-tab navigation on narrow screens, UI zoom, light / dark / system theme
 - 11 UI languages, sharing the same frontend code as the desktop build
 
@@ -36,13 +37,17 @@ These depend on a desktop environment or the VRChat game client and are removed 
 - VR settings, media settings, desktop notifications, taskbar / tray icons, desktop widget, TTS
 - Autostart, automatic updates, Discord integration, background mode, window controls
 
-## Read-only, with one exception — please read
+## Writes and safety — please read
 
-The web host **serves no command that modifies your VRChat account**. Blocking, muting, sending or answering invites, handling friend requests, editing your profile, status automation and favorite imports all return `501` in the web build.
+The web host **does modify your VRChat account**. Blocking, muting, sending or answering invites, handling friend requests, editing your profile, boops, adding / removing / importing favorites, group management, creating / closing instances, renaming instances and linking them to a calendar event, avatar upload / delete, media and print uploads are all implemented — clicking them in the browser acts on your account.
 
-What it does write is its own local database (feed, notifications, browse history, memos, local settings) and your stored login.
+So: **a browser session that holds the access token is equivalent to control of your VRChat account.** Always set a token, put HTTPS in front of the host when you expose it to a LAN or the internet, and never run a tokenless host (`VRCX0_WEB_NO_TOKEN=1`) on an untrusted network.
 
-**The one exception** is the realtime module's built-in "Auto-decline friend requests from people you've never met" (Settings → Social). It is off by default, but the web UI can still turn it on. Because the web build has no game log, "never met" is always true — **if you enable it, you will decline every friend request.** Leave it off.
+It also writes its own local database (feed, notifications, browse history, memos, local settings) and your stored login. "Share world collection" is not a VRChat write: it publishes the worlds you picked to the public `worlds.vrcx-0.dev` directory and returns a public link.
+
+Still not provided: anything that needs the game client or a desktop OS (see "What it does not include"), plus the remaining unimplemented commands, which return `501` and are logged. Status automation rules can be saved and toggled from the browser, but they only run in the desktop background worker; the web build has no game-running state and never applies them.
+
+**One thing to watch**: the realtime module's built-in "Auto-decline friend requests from people you've never met" (Settings → Social). It is off by default, but the web UI can still turn it on. Because the web build has no game log, "never met" is always true — **if you enable it, you will decline every friend request.** Leave it off.
 
 The web host collects no telemetry: the telemetry upload command is accepted and dropped, and the host does not link any telemetry upload component.
 
@@ -51,7 +56,7 @@ The web host collects no telemetry: the telemetry upload command is accepted and
 - **Zero frontend changes**: `src/` is identical to upstream. `vite.web.config.mts` aliases `@tauri-apps/*` to `web-shims/` (command invocation, event subscription, image URLs, window and filesystem access) and strips desktop / game UI at build time with regular expressions. If an upstream change makes a rule stop matching, **the build fails loudly** instead of silently degrading.
 - **The backend is a new host**: `crates/host-web` (binary `vrcx-0-web`), built on axum + tokio, depending only on host-neutral upstream crates and not on Tauri.
     - `GET /api/health`, `POST /api/command`, `GET /api/events` (WebSocket), `GET /media/{protocol}/{*path}`; everything else falls back to the single-page frontend.
-    - 187 of the 622 frontend commands are implemented; the rest return `501` and are logged.
+    - 332 of the 622 frontend commands are implemented; the rest return `501` and are logged. The write commands live in `crates/host-web/src/write_world_group.rs`, `write_social.rs` and `write_account.rs`.
 - The data directory defaults to `~/.config/VRCX-0` on Linux and can be overridden with `--data-dir`. Only one host instance may use a data directory at a time (`runtime.lock`).
 - This repository is a fork of upstream VRCX-0 (`src/` matches upstream), so it also carries upstream's desktop documentation: `README.zh-Hant.md`, `README.ja-JP.md`, `README.ko-KR.md`, `README.fr-FR.md`, and upstream's `LICENSE`.
 
@@ -94,13 +99,13 @@ docker compose exec vrcx-0-web cat /data/web-token     # access token generated 
 - The data lives in the named volume `vrcx-0-web-data` (mounted at `/data` in the container). `web-token` inside it is the token file: the host creates it on first start and writes back to it when you rotate the token in the settings page, so the new token survives a restart.
 - A named volume is used instead of a `./data` bind mount: Docker creates a bind-mounted directory as root while the image runs as a non-root user (uid `10001`), and the host could not write to it.
 - `VRCX0_WEB_SECRETS_KEY` is required: it encrypts the stored VRChat login, and without it the login is written to the volume in clear text. **Keep it stable** — changing it invalidates the saved account.
-- The port mapping defaults to `0.0.0.0:8790`; set `VRCX0_WEB_BIND=127.0.0.1` for local access only. Pick a version with `VRCX0_WEB_TAG` (default `0.1.0`).
+- The port mapping defaults to `0.0.0.0:8790`; set `VRCX0_WEB_BIND=127.0.0.1` for local access only. Pick a version with `VRCX0_WEB_TAG` (default `0.2.0`).
 - The container health check uses the host's own `--healthcheck` flag (probes `/api/health`, no token needed).
-- Build it yourself with `docker build -t vrcx-0-web:0.1.0 .` (requires BuildKit).
+- Build it yourself with `docker build -t vrcx-0-web:0.2.0 .` (requires BuildKit).
 
 ## Automated releases
 
-Pushing a tag shaped `v<web host version>` (currently `v0.1.0`) triggers [`.github/workflows/web-release.yml`](.github/workflows/web-release.yml): it builds the frontend and the `x86_64` / `aarch64` host binaries, pushes the image to ghcr and creates a release. The release notes state which upstream VRCX-0 version it is based on (currently `2.36.0`). You can also run it manually from Actions and supply the tag.
+Pushing a tag shaped `v<web host version>` (currently `v0.2.0`) triggers [`.github/workflows/web-release.yml`](.github/workflows/web-release.yml): it builds the frontend and the `x86_64` / `aarch64` host binaries, pushes the image to ghcr and creates a release. The release notes state which upstream VRCX-0 version it is based on (currently `2.36.0`). You can also run it manually from Actions and supply the tag.
 
 ## Configuration
 
@@ -143,7 +148,7 @@ bash crates/host-web/token-rotate-check.sh
 ## Maintenance and upstream sync
 
 - The frontend matches upstream exactly, so merging upstream does not conflict. The only manual sync surface is the 21 files rewritten in `vite.web.config.mts` (routes, navigation, settings pages, status bar).
-- Commands added upstream return `501` in the web build until implemented. `check-args.cjs` only checks argument names; it does not list unimplemented commands.
+- Commands added upstream return `501` in the web build until implemented. `node crates/host-web/check-args.cjs --list-unserved` lists every unimplemented command.
 - Adding or removing desktop-only features means updating the rules in `vite.web.config.mts` to match.
 
 ## Known limitations

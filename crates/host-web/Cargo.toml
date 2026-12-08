@@ -1,9 +1,9 @@
 [package]
 name = "vrcx-0-host-web"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license.workspace = true
-description = "Read-only self-hosted web host for VRCX-0"
+description = "Self-hosted web host for VRCX-0"
 
 [[bin]]
 name = "vrcx-0-web"

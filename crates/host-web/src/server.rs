@@ -1,7 +1,7 @@
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 
-use axum::extract::{Request, State, WebSocketUpgrade};
+use axum::extract::{DefaultBodyLimit, Request, State, WebSocketUpgrade};
 use axum::http::{header, HeaderMap, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
@@ -16,6 +16,10 @@ use crate::commands;
 use crate::context::WebContext;
 
 pub const EVENTS_SUBPROTOCOL: &str = "vrcx0.web.v1";
+/// Upper bound for a `/api/command` body. Prints and gallery images arrive as
+/// base64 inside the JSON envelope, so the limit has to sit well above their
+/// VRChat size cap; anything larger is refused before it is buffered.
+const MAX_COMMAND_BODY_BYTES: usize = 32 * 1024 * 1024;
 const EVENTS_TOKEN_PREFIX: &str = "vrcx0.web.token.";
 /// Cookie the frontend sets after its token prompt, so `<img src>` and the
 /// WebSocket handshake (which cannot send an Authorization header) authenticate.
@@ -134,6 +138,10 @@ pub fn build_router(state: ServerState) -> Router {
         .route("/api/command", post(command))
         .route("/api/events", get(events))
         .route("/media/{protocol}/{*path}", get(media_handler))
+        // The command endpoint carries base64 image uploads (gallery images,
+        // VRC+ icons, prints, emoji), which axum's 2 MiB default would reject
+        // long before the request reaches the VRChat API.
+        .layer(DefaultBodyLimit::max(MAX_COMMAND_BODY_BYTES))
         .layer(middleware::from_fn_with_state(
             state.clone(),
             authorize_request,

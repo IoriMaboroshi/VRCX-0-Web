@@ -76,6 +76,7 @@ use crate::capabilities::{
 use crate::context::{arg, from_args, run_blocking, to_value, CommandResult, WebContext};
 use crate::error::WebError;
 use crate::game_state_store::PersistenceGameStateStore;
+use crate::{write_account, write_social, write_world_group};
 
 // ---------------------------------------------------------------------------
 // Input shapes that only exist in `src-tauri`; re-declared with identical JSON.
@@ -1198,18 +1199,9 @@ pub async fn dispatch(context: &WebContext, command: &str, args: &Value) -> Comm
         // These have no meaning without a desktop shell, but the frontend
         // awaits them while binding runtime events and fails the whole boot
         // when they reject, so they return an inert value instead.
-        "app__shared_collection_import_status" => Ok(serde_json::json!({
-            "runId": "",
-            "status": "idle",
-            "total": 0,
-            "processed": 0,
-            "imported": 0,
-            "failed": 0,
-            "groupName": "",
-            "startedAt": null,
-            "finishedAt": null,
-            "lastError": null
-        })),
+        "app__shared_collection_import_status" => {
+            to_value(context.state.shared_collection_import().status())
+        }
         "app__take_pending_desktop_notification_activation" => Ok(Value::Null),
         "app__drain_pending_deep_links" => Ok(Value::Array(Vec::new())),
         // The ancillary snapshot is desktop-only state (themes, backups, data
@@ -1756,12 +1748,23 @@ pub async fn dispatch(context: &WebContext, command: &str, args: &Value) -> Comm
             Ok(Value::from(0))
         }
 
-        _ => Err(WebError::unavailable(command)),
+        _ => {
+            if let Some(result) = write_world_group::try_dispatch(context, command, args).await {
+                return result;
+            }
+            if let Some(result) = write_social::try_dispatch(context, command, args).await {
+                return result;
+            }
+            if let Some(result) = write_account::try_dispatch(context, command, args).await {
+                return result;
+            }
+            Err(WebError::unavailable(command))
+        }
     }
 }
 
 /// Port of `DesktopGroupRuntime::api_deps`.
-fn group_api_deps(context: &WebContext) -> GroupApiDeps {
+pub(crate) fn group_api_deps(context: &WebContext) -> GroupApiDeps {
     let assembly = context.state.desktop_assembly();
     GroupApiDeps::new(
         Arc::new(VrchatRequestAdapter::new(Arc::clone(
@@ -1775,7 +1778,7 @@ fn group_api_deps(context: &WebContext) -> GroupApiDeps {
 }
 
 /// Port of `DesktopRuntimeHostState::require_active_scope`.
-fn require_active_scope(
+pub(crate) fn require_active_scope(
     context: &WebContext,
     requirement: &str,
 ) -> Result<vrcx_0_application_core::RuntimeAuthScopeSnapshot, WebError> {

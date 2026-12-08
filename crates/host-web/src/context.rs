@@ -9,7 +9,10 @@ use vrcx_0_application::profile::{
     UnavailableBackgroundImageFileResolver,
 };
 use vrcx_0_application::remote::{VrchatApiRuntime, VrchatRemoteFacade, WorldRemoteRuntime};
-use vrcx_0_application::social::{UserDialogTabCountsRuntime, UserDialogTabCountsSource};
+use vrcx_0_application::social::{
+    CurrentUserMutationRuntime, GroupMembershipBatchCoordinator, GroupModerationBatchCoordinator,
+    UserDialogTabCountsRuntime, UserDialogTabCountsSource,
+};
 use vrcx_0_application_core::{RuntimeAuthScope, RuntimeAuthScopeObserver, WebClient, WorldCache};
 use vrcx_0_application_realtime::RealtimeHostRuntime;
 use vrcx_0_composition::RuntimeHostState;
@@ -19,7 +22,7 @@ use vrcx_0_outbound_adapters::{
     CachedWorldResponseProjection, ExternalBackgroundImageRemote, ExternalCommunityThemeRemote,
     LocalDataStore, LocalDatabaseUpgradeStore, LocalMediaUploadAdapter, LocalPrintAdapter,
     LocalProfileBioStore, LocalUserDialogTabCountsSource, VrchatApiRemote, VrchatConfigAdapter,
-    VrchatFavoriteRemote, VrchatWorldRemote,
+    VrchatCurrentUserMutationRemote, VrchatFavoriteRemote, VrchatWorldRemote,
 };
 use vrcx_0_persistence::storage::StorageService;
 
@@ -28,8 +31,8 @@ use crate::privacy_lock::PrivacyLockRuntime;
 
 pub type CommandResult = Result<serde_json::Value, WebError>;
 
-/// Everything a read-only command needs, assembled exactly like the desktop
-/// host (`crates/runtime-host-desktop/src/state/assembly/remote.rs`) but using
+/// Everything a command needs, assembled exactly like the desktop host
+/// (`crates/runtime-host-desktop/src/state/assembly/remote.rs`) but using
 /// only host-neutral crates.
 pub struct WebContext {
     pub state: Arc<RuntimeHostState>,
@@ -47,7 +50,17 @@ pub struct WebContext {
     /// the desktop host holds.
     pub user_dialog_tab_counts: UserDialogTabCountsRuntime,
     pub user_dialog_tab_counts_source: Arc<dyn UserDialogTabCountsSource>,
+    /// Port of the desktop batch coordinators (`DesktopSocialOps`). They are
+    /// held here so their "already running" guard survives between requests.
+    pub group_membership_batches: GroupMembershipBatchCoordinator,
+    pub group_moderation_batches: GroupModerationBatchCoordinator,
     pub vrchat_config: VrchatConfigRuntime,
+    /// Port of `DesktopRuntimeHostState::current_user_mutations()`: the only
+    /// write path to the signed-in user's own VRChat profile.
+    pub current_user_mutations: CurrentUserMutationRuntime,
+    /// Port of the print adapter the desktop media runtime holds; backs the
+    /// print favorite list.
+    pub prints: LocalPrintAdapter,
     /// Mirrors `DesktopRuntimeHostState::database_upgrade()`, minus the desktop
     /// telemetry flush and restart handling.
     pub database_upgrade: DatabaseUpgradeRuntime,
@@ -141,6 +154,16 @@ impl WebContext {
         );
 
         // Same construction as `runtime-host-desktop/src/state/assembly/remote.rs`.
+        let current_user_mutations = CurrentUserMutationRuntime::new(
+            auth_scope.clone(),
+            Arc::clone(assembly.remote_mutations()),
+            Arc::new(VrchatCurrentUserMutationRemote::new(
+                Arc::clone(&web),
+                assembly.diagnostics().clone(),
+                assembly.sync().clone(),
+                Arc::clone(&realtime),
+            )),
+        );
         let worlds = WorldRemoteRuntime::new(
             auth_scope.clone(),
             Arc::clone(assembly.remote_mutations()),
@@ -165,7 +188,11 @@ impl WebContext {
             worlds,
             user_dialog_tab_counts: UserDialogTabCountsRuntime::new(),
             user_dialog_tab_counts_source,
+            group_membership_batches: GroupMembershipBatchCoordinator::default(),
+            group_moderation_batches: GroupModerationBatchCoordinator::default(),
             vrchat_config,
+            current_user_mutations,
+            prints: LocalPrintAdapter::new(Arc::clone(&db), Arc::clone(&web)),
             database_upgrade,
             favorite_details,
             community_theme,
