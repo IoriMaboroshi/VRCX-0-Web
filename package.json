@@ -44,7 +44,7 @@
         "build:licenses": "node ./scripts/generate-third-party-licenses.ts",
         "build": "vite build && npm run build:licenses",
         "dev:web": "vite --config vite.web.config.mts",
-        "build:web": "vite build --config vite.web.config.mts"
+        "build:web": "vite build --config vite.web.config.mts && node ./scripts/generate-third-party-licenses.ts --web"
     },
     "dependencies": {
         "@base-ui/react": "^1.9.0",

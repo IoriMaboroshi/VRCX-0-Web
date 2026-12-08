@@ -33,6 +33,14 @@ export interface WebStrings {
     overlayTitle: string;
     overlayHint: string;
     unlock: string;
+    aboutTagline: string;
+    aboutUpstreamVersion: string;
+    aboutDescription: string;
+    aboutLinksTitle: string;
+    aboutWebRepository: string;
+    aboutUpstreamRepository: string;
+    aboutIssues: string;
+    aboutSupportUpstream: string;
 }
 
 const en: WebStrings = {
@@ -60,7 +68,16 @@ const en: WebStrings = {
         'Start the host with an empty VRCX0_WEB_TOKEN (or VRCX0_WEB_NO_TOKEN=1) to let anyone who can reach this port in without a token.',
     overlayTitle: 'VRCX-0 web host',
     overlayHint: 'Paste the access token printed by the server on startup.',
-    unlock: 'Unlock'
+    unlock: 'Unlock',
+    aboutTagline: 'Self-hosted web host for VRCX-0.',
+    aboutUpstreamVersion: 'based on VRCX-0 {version}',
+    aboutDescription:
+        'A community fork of the upstream VRCX-0 project (GPL-3.0), served by your own host. Not affiliated with VRChat Inc.',
+    aboutLinksTitle: 'Links',
+    aboutWebRepository: 'Web project',
+    aboutUpstreamRepository: 'Upstream VRCX-0',
+    aboutIssues: 'Report an issue',
+    aboutSupportUpstream: 'Sponsor upstream'
 };
 
 const STRINGS: Record<string, WebStrings> = {
@@ -90,7 +107,16 @@ const STRINGS: Record<string, WebStrings> = {
             '以空的 VRCX0_WEB_TOKEN（或 VRCX0_WEB_NO_TOKEN=1）启动宿主，即可让能访问此端口的任何人直接进入。',
         overlayTitle: 'VRCX-0 网页宿主',
         overlayHint: '粘贴服务器启动时打印的访问令牌。',
-        unlock: '解锁'
+        unlock: '解锁',
+        aboutTagline: '自托管的 VRCX-0 网页宿主。',
+        aboutUpstreamVersion: '基于 VRCX-0 {version}',
+        aboutDescription:
+            '基于上游 VRCX-0 项目（GPL-3.0）的社区分支，由你自己的宿主提供，与 VRChat Inc. 无隶属关系。',
+        aboutLinksTitle: '链接',
+        aboutWebRepository: '网页版项目',
+        aboutUpstreamRepository: '上游 VRCX-0',
+        aboutIssues: '反馈问题',
+        aboutSupportUpstream: '赞助上游'
     },
     'zh-TW': {
         cardTitle: '網頁存取權杖',
@@ -117,7 +143,16 @@ const STRINGS: Record<string, WebStrings> = {
             '以空的 VRCX0_WEB_TOKEN（或 VRCX0_WEB_NO_TOKEN=1）啟動宿主，即可讓能存取此連接埠的任何人直接進入。',
         overlayTitle: 'VRCX-0 網頁宿主',
         overlayHint: '貼上伺服器啟動時印出的存取權杖。',
-        unlock: '解鎖'
+        unlock: '解鎖',
+        aboutTagline: '自架的 VRCX-0 網頁宿主。',
+        aboutUpstreamVersion: '基於 VRCX-0 {version}',
+        aboutDescription:
+            '基於上游 VRCX-0 專案（GPL-3.0）的社群分支，由你自己的宿主提供，與 VRChat Inc. 無隸屬關係。',
+        aboutLinksTitle: '連結',
+        aboutWebRepository: '網頁版專案',
+        aboutUpstreamRepository: '上游 VRCX-0',
+        aboutIssues: '回報問題',
+        aboutSupportUpstream: '贊助上游'
     },
     ja: {
         cardTitle: 'ウェブアクセストークン',
@@ -147,7 +182,16 @@ const STRINGS: Record<string, WebStrings> = {
         overlayTitle: 'VRCX-0 ウェブホスト',
         overlayHint:
             'サーバーの起動時に表示されたアクセストークンを貼り付けてください。',
-        unlock: 'ロック解除'
+        unlock: 'ロック解除',
+        aboutTagline: 'セルフホスト型の VRCX-0 ウェブホスト。',
+        aboutUpstreamVersion: 'VRCX-0 {version} ベース',
+        aboutDescription:
+            '上流の VRCX-0 プロジェクト（GPL-3.0）のコミュニティフォークで、自分のホストが配信します。VRChat Inc. とは関係ありません。',
+        aboutLinksTitle: 'リンク',
+        aboutWebRepository: 'ウェブ版プロジェクト',
+        aboutUpstreamRepository: '上流の VRCX-0',
+        aboutIssues: '問題を報告',
+        aboutSupportUpstream: '上流をスポンサー'
     },
     ko: {
         cardTitle: '웹 액세스 토큰',
@@ -175,7 +219,16 @@ const STRINGS: Record<string, WebStrings> = {
             'VRCX0_WEB_TOKEN을 비우거나 VRCX0_WEB_NO_TOKEN=1로 호스트를 시작하면 이 포트에 접근할 수 있는 누구나 토큰 없이 들어올 수 있습니다.',
         overlayTitle: 'VRCX-0 웹 호스트',
         overlayHint: '서버가 시작할 때 출력한 액세스 토큰을 붙여넣으세요.',
-        unlock: '잠금 해제'
+        unlock: '잠금 해제',
+        aboutTagline: '자체 호스팅 VRCX-0 웹 호스트.',
+        aboutUpstreamVersion: 'VRCX-0 {version} 기반',
+        aboutDescription:
+            '업스트림 VRCX-0 프로젝트(GPL-3.0)의 커뮤니티 포크이며, 직접 호스팅합니다. VRChat Inc.와는 관련이 없습니다.',
+        aboutLinksTitle: '링크',
+        aboutWebRepository: '웹 프로젝트',
+        aboutUpstreamRepository: '업스트림 VRCX-0',
+        aboutIssues: '문제 신고',
+        aboutSupportUpstream: '업스트림 후원'
     },
     de: {
         cardTitle: 'Web-Zugriffstoken',
@@ -205,7 +258,16 @@ const STRINGS: Record<string, WebStrings> = {
         overlayTitle: 'VRCX-0 Web-Host',
         overlayHint:
             'Füge das Zugriffstoken ein, das der Server beim Start ausgibt.',
-        unlock: 'Entsperren'
+        unlock: 'Entsperren',
+        aboutTagline: 'Selbst gehosteter Web-Host für VRCX-0.',
+        aboutUpstreamVersion: 'basierend auf VRCX-0 {version}',
+        aboutDescription:
+            'Ein Community-Fork des Upstream-Projekts VRCX-0 (GPL-3.0), ausgeliefert von deinem eigenen Host. Nicht mit VRChat Inc. verbunden.',
+        aboutLinksTitle: 'Links',
+        aboutWebRepository: 'Web-Projekt',
+        aboutUpstreamRepository: 'Upstream VRCX-0',
+        aboutIssues: 'Problem melden',
+        aboutSupportUpstream: 'Upstream unterstützen'
     },
     fr: {
         cardTitle: 'Jeton d’accès web',
@@ -235,7 +297,16 @@ const STRINGS: Record<string, WebStrings> = {
         overlayTitle: 'Hôte web VRCX-0',
         overlayHint:
             'Colle le jeton d’accès affiché par le serveur au démarrage.',
-        unlock: 'Déverrouiller'
+        unlock: 'Déverrouiller',
+        aboutTagline: 'Hôte web auto-hébergé pour VRCX-0.',
+        aboutUpstreamVersion: 'basé sur VRCX-0 {version}',
+        aboutDescription:
+            'Un fork communautaire du projet amont VRCX-0 (GPL-3.0), servi par ton propre hôte. Sans lien avec VRChat Inc.',
+        aboutLinksTitle: 'Liens',
+        aboutWebRepository: 'Projet web',
+        aboutUpstreamRepository: 'VRCX-0 amont',
+        aboutIssues: 'Signaler un problème',
+        aboutSupportUpstream: 'Soutenir l’amont'
     },
     es: {
         cardTitle: 'Token de acceso web',
@@ -265,7 +336,16 @@ const STRINGS: Record<string, WebStrings> = {
         overlayTitle: 'Host web VRCX-0',
         overlayHint:
             'Pega el token de acceso que el servidor muestra al arrancar.',
-        unlock: 'Desbloquear'
+        unlock: 'Desbloquear',
+        aboutTagline: 'Host web autoalojado para VRCX-0.',
+        aboutUpstreamVersion: 'basado en VRCX-0 {version}',
+        aboutDescription:
+            'Un fork comunitario del proyecto original VRCX-0 (GPL-3.0), servido por tu propio host. Sin relación con VRChat Inc.',
+        aboutLinksTitle: 'Enlaces',
+        aboutWebRepository: 'Proyecto web',
+        aboutUpstreamRepository: 'VRCX-0 original',
+        aboutIssues: 'Informar de un problema',
+        aboutSupportUpstream: 'Apoyar al original'
     },
     pt: {
         cardTitle: 'Token de acesso web',
@@ -295,7 +375,16 @@ const STRINGS: Record<string, WebStrings> = {
         overlayTitle: 'Host web VRCX-0',
         overlayHint:
             'Cola o token de acesso que o servidor mostra ao arrancar.',
-        unlock: 'Desbloquear'
+        unlock: 'Desbloquear',
+        aboutTagline: 'Host web auto-hospedado para o VRCX-0.',
+        aboutUpstreamVersion: 'baseado no VRCX-0 {version}',
+        aboutDescription:
+            'Um fork comunitário do projeto original VRCX-0 (GPL-3.0), servido pelo teu próprio host. Sem relação com a VRChat Inc.',
+        aboutLinksTitle: 'Ligações',
+        aboutWebRepository: 'Projeto web',
+        aboutUpstreamRepository: 'VRCX-0 original',
+        aboutIssues: 'Reportar um problema',
+        aboutSupportUpstream: 'Apoiar o original'
     },
     ru: {
         cardTitle: 'Токен доступа к веб-версии',
@@ -325,7 +414,16 @@ const STRINGS: Record<string, WebStrings> = {
         overlayTitle: 'Веб-хост VRCX-0',
         overlayHint:
             'Вставьте токен доступа, который сервер выводит при запуске.',
-        unlock: 'Разблокировать'
+        unlock: 'Разблокировать',
+        aboutTagline: 'Веб-хост VRCX-0 для самостоятельного размещения.',
+        aboutUpstreamVersion: 'на основе VRCX-0 {version}',
+        aboutDescription:
+            'Общественный форк исходного проекта VRCX-0 (GPL-3.0), работающий на вашем собственном хосте. Не связан с VRChat Inc.',
+        aboutLinksTitle: 'Ссылки',
+        aboutWebRepository: 'Веб-проект',
+        aboutUpstreamRepository: 'Исходный VRCX-0',
+        aboutIssues: 'Сообщить о проблеме',
+        aboutSupportUpstream: 'Поддержать исходный проект'
     },
     cs: {
         cardTitle: 'Přístupový token webu',
@@ -354,7 +452,16 @@ const STRINGS: Record<string, WebStrings> = {
         overlayTitle: 'Webový hostitel VRCX-0',
         overlayHint:
             'Vložte přístupový token, který server vypíše při spuštění.',
-        unlock: 'Odemknout'
+        unlock: 'Odemknout',
+        aboutTagline: 'Webový hostitel VRCX-0 pro vlastní nasazení.',
+        aboutUpstreamVersion: 'založeno na VRCX-0 {version}',
+        aboutDescription:
+            'Komunitní fork původního projektu VRCX-0 (GPL-3.0), provozovaný na vašem vlastním hostiteli. Bez vazby na VRChat Inc.',
+        aboutLinksTitle: 'Odkazy',
+        aboutWebRepository: 'Webový projekt',
+        aboutUpstreamRepository: 'Původní VRCX-0',
+        aboutIssues: 'Nahlásit problém',
+        aboutSupportUpstream: 'Podpořit původní projekt'
     }
 };
 

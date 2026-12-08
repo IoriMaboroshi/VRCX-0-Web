@@ -27,7 +27,11 @@ COPY src-tauri/icons/icon.ico src-tauri/icons/32x32.png src-tauri/icons/128x128.
 # `vite.web.config.mts` reads the web host version from here.
 COPY crates/host-web/Cargo.toml ./crates/host-web/Cargo.toml
 
-RUN npm run build:web
+# Only the Vite build runs here. This stage has no Rust toolchain, so the
+# third-party notices are generated in the backend stage, which does; the
+# intermediate `frontend-licenses.json` it leaves behind is what that stage
+# feeds to the generator.
+RUN npx vite build --config vite.web.config.mts
 
 # ---------------------------------------------------------------------------
 # Stage 2: the host
@@ -90,6 +94,35 @@ RUN case "${TARGETARCH:-amd64}" in \
        fi
 
 # ---------------------------------------------------------------------------
+# Third-party notices
+#
+# The image ships `vrcx-0-web` linked against ~300 crates, so it has to carry
+# their licence texts too. That needs cargo (to resolve the dependency graph
+# and to find each crate's licence files), which only this stage has, plus
+# Node to run the generator and the frontend stage's Vite licence metadata.
+# ---------------------------------------------------------------------------
+COPY --from=frontend /usr/local/bin/node /usr/local/bin/node
+COPY --from=frontend /src/package.json /src/package-lock.json ./
+# `readBundledFontEntries` reads the bundled font's manifest and licence.
+COPY --from=frontend /src/node_modules/@fontsource-variable ./node_modules/@fontsource-variable
+COPY --from=frontend /src/dist-web/licenses/frontend-licenses.json ./dist-web/licenses/frontend-licenses.json
+COPY scripts/generate-third-party-licenses.ts ./scripts/generate-third-party-licenses.ts
+COPY scripts/third-party-license-texts ./scripts/third-party-license-texts
+
+# `VRCX0_WEB_LICENSES_REQUIRE_RUST=1` turns the generator's "cargo is
+# unavailable, ship frontend-only notices" fallback into a build failure: an
+# image without the backend's notices is not a build worth shipping.
+RUN case "${TARGETARCH:-amd64}" in \
+      amd64) RUST_TARGET=x86_64-unknown-linux-gnu ;; \
+      arm64) RUST_TARGET=aarch64-unknown-linux-gnu ;; \
+      *) echo "unsupported TARGETARCH=${TARGETARCH}" >&2; exit 1 ;; \
+    esac \
+    && VRCX0_WEB_LICENSE_TARGET="${RUST_TARGET}" VRCX0_WEB_LICENSES_REQUIRE_RUST=1 \
+       node ./scripts/generate-third-party-licenses.ts --web \
+    && mkdir -p /out/licenses \
+    && cp dist-web/licenses/third-party-licenses.json dist-web/licenses/THIRD_PARTY_NOTICES.txt /out/licenses/
+
+# ---------------------------------------------------------------------------
 # Stage 3: runtime
 #
 # The binary is linked against glibc, so it needs a libc, not a static image.
@@ -107,6 +140,10 @@ RUN apt-get update \
 COPY --from=backend --chmod=755 /out/vrcx-0-web /usr/local/bin/vrcx-0-web
 COPY --chmod=755 crates/host-web/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 COPY --from=frontend --chown=vrcx:vrcx /src/dist-web /app/dist-web
+# The frontend stage leaves Vite's raw licence metadata behind; only the
+# generated manifest and notice text belong in the image.
+RUN rm -f /app/dist-web/licenses/frontend-licenses.json
+COPY --from=backend --chown=vrcx:vrcx /out/licenses /app/dist-web/licenses
 
 ENV VRCX0_WEB_PORT=8790 \
     VRCX0_WEB_ALLOW_LAN=1 \

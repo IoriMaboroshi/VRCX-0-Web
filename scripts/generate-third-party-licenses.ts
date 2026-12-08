@@ -51,6 +51,9 @@ const tauriResourceNoticePath = path.join(
 const bundledFontPackages = Object.freeze(['@fontsource-variable/geist']);
 const crateLicenseFilePattern = /^(licen[cs]e|copying|notice|unlicense)/i;
 const defaultLoggerTarget = 'x86_64-unknown-linux-musl';
+const webOutputDir = path.join(rootDir, 'dist-web', 'licenses');
+const webHostPackage = 'vrcx-0-host-web';
+const defaultWebTarget = 'x86_64-unknown-linux-gnu';
 const vendoredLicenseDir = path.join(
     rootDir,
     'scripts',
@@ -468,6 +471,105 @@ function writeLoggerNotices(outputPath: string, target: string): void {
     );
 }
 
+function compareEntries(
+    left: ThirdPartyLicenseEntry,
+    right: ThirdPartyLicenseEntry
+): number {
+    return (
+        left.name.localeCompare(right.name) ||
+        left.version.localeCompare(right.version)
+    );
+}
+
+function readWebHostPackages(target: string): Set<string> {
+    const output = execFileSync(
+        'cargo',
+        [
+            'tree',
+            '--manifest-path',
+            path.join(rootDir, 'Cargo.toml'),
+            '-p',
+            webHostPackage,
+            '-e',
+            'normal',
+            '--target',
+            target,
+            '--prefix',
+            'none',
+            '--format',
+            '{p}'
+        ],
+        { encoding: 'utf8', maxBuffer: 1024 * 1024 * 64 }
+    );
+    return parseCargoTreePackages(output);
+}
+
+function readWebHostRustEntries(target: string): ThirdPartyLicenseEntry[] {
+    if (!fs.existsSync(path.join(rootDir, 'Cargo.toml'))) {
+        return [];
+    }
+
+    try {
+        return rustEntries(
+            readCargoMetadata(target),
+            readWebHostPackages(target)
+        );
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (process.env.VRCX0_WEB_LICENSES_REQUIRE_RUST === '1') {
+            throw new Error(
+                `Rust dependency licenses are required but cargo failed: ${message}`
+            );
+        }
+        console.warn(
+            `Skipping Rust dependency licenses (cargo unavailable): ${message}. The web build will ship frontend-only third-party notices.`
+        );
+        return [];
+    }
+}
+
+function writeWebNotices(): void {
+    const target = process.env.VRCX0_WEB_LICENSE_TARGET || defaultWebTarget;
+    const frontendManifestPath = path.join(
+        webOutputDir,
+        'frontend-licenses.json'
+    );
+
+    fs.mkdirSync(webOutputDir, { recursive: true });
+
+    const frontendEntries = readRequiredJsonArray(frontendManifestPath)
+        .map(normalizeFrontendEntry)
+        .sort(compareEntries);
+    const entries = [
+        ...frontendEntries,
+        ...readBundledFontEntries(frontendEntries),
+        ...readWebHostRustEntries(target)
+    ].sort(compareEntries);
+    const manifest = createLicenseManifest(entries);
+
+    fs.writeFileSync(
+        path.join(webOutputDir, 'third-party-licenses.json'),
+        JSON.stringify(manifest, null, 4)
+    );
+    fs.writeFileSync(
+        path.join(webOutputDir, 'THIRD_PARTY_NOTICES.txt'),
+        createThirdPartyNoticeText(entries, 'VRCX-0 Web Third-Party Notices')
+    );
+    if (fs.existsSync(frontendManifestPath)) {
+        fs.unlinkSync(frontendManifestPath);
+    }
+
+    const reviewCount = manifest.entries.filter(
+        (entry) => entry.needsReview
+    ).length;
+    const rustCount = entries.filter(
+        (entry) => entry.sourceType === 'rust'
+    ).length;
+    console.log(
+        `Generated web third-party license manifest with ${manifest.entries.length} entries (${rustCount} Rust, ${reviewCount} requiring review).`
+    );
+}
+
 function main(): void {
     const loggerFlag = process.argv.indexOf('--logger');
     if (loggerFlag >= 0) {
@@ -484,6 +586,13 @@ function main(): void {
             throw new Error('--target requires a Rust target triple');
         }
         writeLoggerNotices(path.resolve(outputPath), target);
+        return;
+    }
+
+    // The web host has its own output directory and its own dependency set:
+    // the crates that ship inside `vrcx-0-web`, not the desktop application's.
+    if (process.argv.includes('--web')) {
+        writeWebNotices();
         return;
     }
 

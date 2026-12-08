@@ -99,13 +99,13 @@ docker compose exec vrcx-0-web cat /data/web-token     # access token generated 
 - The data lives in the named volume `vrcx-0-web-data` (mounted at `/data` in the container). `web-token` inside it is the token file: the host creates it on first start and writes back to it when you rotate the token in the settings page, so the new token survives a restart.
 - A named volume is used instead of a `./data` bind mount: Docker creates a bind-mounted directory as root while the image runs as a non-root user (uid `10001`), and the host could not write to it.
 - `VRCX0_WEB_SECRETS_KEY` is required: it encrypts the stored VRChat login, and without it the login is written to the volume in clear text. **Keep it stable** — changing it invalidates the saved account.
-- The port mapping defaults to `0.0.0.0:8790`; set `VRCX0_WEB_BIND=127.0.0.1` for local access only. Pick a version with `VRCX0_WEB_TAG` (default `0.2.0`).
+- The port mapping defaults to `0.0.0.0:8790`; set `VRCX0_WEB_BIND=127.0.0.1` for local access only. Pick a version with `VRCX0_WEB_TAG` (default `0.2.1`).
 - The container health check uses the host's own `--healthcheck` flag (probes `/api/health`, no token needed).
-- Build it yourself with `docker build -t vrcx-0-web:0.2.0 .` (requires BuildKit).
+- Build it yourself with `docker build -t vrcx-0-web:0.2.1 .` (requires BuildKit).
 
 ## Automated releases
 
-Pushing a tag shaped `v<web host version>` (currently `v0.2.0`) triggers [`.github/workflows/web-release.yml`](.github/workflows/web-release.yml): it builds the frontend and the `x86_64` / `aarch64` host binaries, pushes the image to ghcr and creates a release. The release notes state which upstream VRCX-0 version it is based on (currently `2.36.0`). You can also run it manually from Actions and supply the tag.
+Pushing a tag shaped `v<web host version>` (currently `v0.2.1`) triggers [`.github/workflows/web-release.yml`](.github/workflows/web-release.yml): it builds the frontend and the `x86_64` / `aarch64` host binaries, pushes the image to ghcr and creates a release. The release notes state which upstream VRCX-0 version it is based on (currently `2.36.0`). You can also run it manually from Actions and supply the tag.
 
 ## Configuration
 

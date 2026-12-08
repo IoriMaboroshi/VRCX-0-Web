@@ -99,13 +99,13 @@ docker compose exec vrcx-0-web cat /data/web-token     # 首次启动自动生�
 - 数据保存在命名卷 `vrcx-0-web-data` 里（挂载到容器内的 `/data`）。其中的 `web-token` 是访问令牌文件：首次启动由宿主自动生成，在设置页轮换时写回同一个文件，所以重启后依然有效。
 - 用命名卷而不是 `./data` 绑定挂载：Docker 会以 root 创建绑定挂载的目录，而镜像以非 root 用户（uid `10001`）运行，宿主将无法写入。
 - `VRCX0_WEB_SECRETS_KEY` 必须设置：它加密保存的 VRChat 登录，不设置时登录以明文写入数据卷。**保持不变**，换口令会让已保存的登录失效。
-- 端口映射默认 `0.0.0.0:8790`；只想本机访问可设 `VRCX0_WEB_BIND=127.0.0.1`。版本用 `VRCX0_WEB_TAG` 指定，默认 `0.2.0`。
+- 端口映射默认 `0.0.0.0:8790`；只想本机访问可设 `VRCX0_WEB_BIND=127.0.0.1`。版本用 `VRCX0_WEB_TAG` 指定，默认 `0.2.1`。
 - 容器健康检查用宿主自带的 `--healthcheck`（探测 `/api/health`，无需令牌）。
-- 自行构建：`docker build -t vrcx-0-web:0.2.0 .`（需要 BuildKit）。
+- 自行构建：`docker build -t vrcx-0-web:0.2.1 .`（需要 BuildKit）。
 
 ## 自动发布
 
-推送形如 `v<网页宿主版本>` 的标签（当前是 `v0.2.0`）会触发 [`.github/workflows/web-release.yml`](.github/workflows/web-release.yml)：构建前端与 `x86_64` / `aarch64` 宿主二进制、推送镜像到 ghcr，并创建 Release。Release 说明里会写明本次基于的上游 VRCX-0 版本（当前 `2.36.0`）。也可以在 Actions 里手动触发并填写标签。
+推送形如 `v<网页宿主版本>` 的标签（当前是 `v0.2.1`）会触发 [`.github/workflows/web-release.yml`](.github/workflows/web-release.yml)：构建前端与 `x86_64` / `aarch64` 宿主二进制、推送镜像到 ghcr，并创建 Release。Release 说明里会写明本次基于的上游 VRCX-0 版本（当前 `2.36.0`）。也可以在 Actions 里手动触发并填写标签。
 
 ## 配置
 

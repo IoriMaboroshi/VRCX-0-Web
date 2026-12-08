@@ -1,6 +1,6 @@
 services:
     vrcx-0-web:
-        image: ghcr.io/iorimaboroshi/vrcx-0-web:${VRCX0_WEB_TAG:-0.2.0}
+        image: ghcr.io/iorimaboroshi/vrcx-0-web:${VRCX0_WEB_TAG:-0.2.1}
         restart: unless-stopped
         ports:
             - '${VRCX0_WEB_BIND:-0.0.0.0}:${VRCX0_WEB_PORT:-8790}:8790'

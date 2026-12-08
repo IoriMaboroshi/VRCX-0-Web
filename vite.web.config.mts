@@ -453,6 +453,20 @@ export const SETTINGS_MANIFEST: readonly SettingsManifestEntry[] = entries.filte
                 ''
             ]
         ]
+    },
+    {
+        // About: the upstream dialog shows the desktop release, a contributors
+        // wall fed by a command the web host does not serve (so it always renders
+        // the "failed to load" line) and the desktop sponsor block. Replace the
+        // whole module with the web host's own dialog, which keeps the same
+        // export name for `AppMenuBar` and `MacNativeMenuActionHost`.
+        file: '/src/components/about/AboutDialog.tsx',
+        patterns: [
+            [
+                /^[\s\S]*$/,
+                "export { AboutVrcxDialog } from '../../../web-shims/AboutDialog';\n"
+            ]
+        ]
     }
 ];
 
@@ -605,7 +619,13 @@ export default defineConfig(() => {
             copyPublicDir: false,
             reportCompressedSize: false,
             chunkSizeWarningLimit: 700,
-            assetsInlineLimit: 0
+            assetsInlineLimit: 0,
+            // Raw licence metadata for everything bundled into the browser
+            // build. `scripts/generate-web-licenses.ts` turns it into the
+            // manifest the in-app third-party notices dialog fetches.
+            license: {
+                fileName: 'licenses/frontend-licenses.json'
+            }
         }
     };
 });
